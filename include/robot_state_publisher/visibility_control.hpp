@@ -30,6 +30,33 @@
 #ifndef ROBOT_STATE_PUBLISHER__VISIBILITY_CONTROL_HPP_
 #define ROBOT_STATE_PUBLISHER__VISIBILITY_CONTROL_HPP_
 
-#include "robot_state_publisher/visibility_control.h"
+// This logic was borrowed (then namespaced) from the examples on the gcc wiki:
+//     https://gcc.gnu.org/wiki/Visibility
+
+#if defined _WIN32 || defined __CYGWIN__
+  #ifdef __GNUC__
+    #define ROBOT_STATE_PUBLISHER_EXPORT __attribute__ ((dllexport))
+    #define ROBOT_STATE_PUBLISHER_IMPORT __attribute__ ((dllimport))
+  #else
+    #define ROBOT_STATE_PUBLISHER_EXPORT __declspec(dllexport)
+    #define ROBOT_STATE_PUBLISHER_IMPORT __declspec(dllimport)
+  #endif
+  #ifdef ROBOT_STATE_PUBLISHER_BUILDING_LIBRARY
+    #define ROBOT_STATE_PUBLISHER_PUBLIC ROBOT_STATE_PUBLISHER_EXPORT
+  #else
+    #define ROBOT_STATE_PUBLISHER_PUBLIC ROBOT_STATE_PUBLISHER_IMPORT
+  #endif
+  #define ROBOT_STATE_PUBLISHER_LOCAL
+#else
+  #define ROBOT_STATE_PUBLISHER_EXPORT __attribute__ ((visibility("default")))
+  #define ROBOT_STATE_PUBLISHER_IMPORT
+  #if __GNUC__ >= 4
+    #define ROBOT_STATE_PUBLISHER_PUBLIC __attribute__ ((visibility("default")))
+    #define ROBOT_STATE_PUBLISHER_LOCAL  __attribute__ ((visibility("hidden")))
+  #else
+    #define ROBOT_STATE_PUBLISHER_PUBLIC
+    #define ROBOT_STATE_PUBLISHER_LOCAL
+  #endif
+#endif
 
 #endif  // ROBOT_STATE_PUBLISHER__VISIBILITY_CONTROL_HPP_
